@@ -4,8 +4,8 @@ A Python utility package for reading Community Earth System Model (CESM) output 
 
 ## Features
 * **Automated I/O:** Automated path resolution for CESM history files on GLADE (slight bias to ocean model output, POP2).
-* **Metadata Cleanup:** Ensures coordinate names and attributes are consistent across different model streams.
-* **Simulation Case and Ensemble Concatenation:** Seemlessly concatenates historical (BHIST) and RCP (e.g. RCP8.5) datasets and their ensembles depending on user selection.
+* **Metadata Cleanup:** Ensures coordinate names and attributes are consistent across different model years and ensemble members.
+* **Simulation Case and Ensemble Concatenation:** Concatenates historical (BHIST) and RCP (e.g. RCP8.5) datasets and their ensembles depending on user selection.
 * **Xarray Integration:** Optimized for `open_mfdataset` with Dask for handling massive model outputs.
 
 ## Installation
