@@ -113,6 +113,10 @@ def _preprocessor_day_1(ds0,res,keepvars,isel,sel,drop_cell,shift_time):
     if shift_time == True:
         newtime = ds0.indexes['time'].shift(-1, freq='D')
         ds0['time'] = newtime
+
+    if shift_time == 'auto' and ds0.time.to_index()[0].day == 2:
+        newtime = ds0.indexes['time'].shift(-1, freq='D')
+        ds0['time'] = newtime
         
     if keepvars is not None:
         vars_to_keep = [keepvars] if isinstance(keepvars, str) else keepvars
@@ -139,6 +143,7 @@ def _preprocessor_day_1(ds0,res,keepvars,isel,sel,drop_cell,shift_time):
 ===============================================================================================
 """
 
+SCENARIOS = ['PIcntl','BHIST','BRCP26','BRCP45','BRCP60','BRCP85']
 BRCPs = ['BRCP26','BRCP45','BRCP60','BRCP85']
 
 def get_CESM_variable(resolution,variable,start,end,scenario,ensemble,component,temporal,
@@ -174,6 +179,9 @@ def get_CESM_variable(resolution,variable,start,end,scenario,ensemble,component,
     if resolution not in ['LR','HR']:
         raise Exception('Please input one of "LR" or "HR" for your desired simulation.')    
 
+    if scenario not in SCENARIOS:
+        raise Exception('Please input one of "PIcntl", "BHIST", "BRCP26", "BRCP45", "BRCP60", or "BRCP85" for your desired scenario.')
+
     if resolution == 'LR':
         result = get_CESMLR_variable(variable,start,end,scenario,ensemble,component,temporal,
                                  isel,sel,keepvars,drop_cell,shift_time,chunks,parallel,out_list)
@@ -208,8 +216,6 @@ def get_CESMHR_base_directory(scenario):
     --- Output ---
         bdir : str, defining the base directory name
     """
-    if scenario not in ['PIcntl','BHIST','BRCP26','BRCP45','BRCP60','BRCP85']:
-        raise Exception('Please input one of "PIcntl", "BHIST", "BRCP26", "BRCP45", "BRCP60", or "BRCP85",for your desired scenario.')
         
     if scenario == 'PIcntl':
         bdir = '/glade/campaign/collections/rda/data/d651029/'
@@ -235,8 +241,6 @@ def get_CESMHR_ensemble_directory_names(scenario):
         nlist : list of str, indicating all simulation names for the selected
                              scenario
     """
-    if scenario not in ['PIcntl','BHIST','BRCP60','BRCP85']:
-        raise Exception('Please input one of "PIcntl","BHIST", or "BRCP85" for your desired scenario.')
         
     if scenario == 'PIcntl':
         nlist = ['B.E.13.B1850C5.ne120_t12.sehires38.003.sunway_02']
@@ -293,8 +297,7 @@ def get_CESMHR_ensemble_directory(scenario,ensemble='all',component='ocn',tempor
     --- Output ---
         dir_list : list of str, containing paths to desired ensemble datasets
     """
-    if scenario not in ['PIcntl','BHIST','BRCP85']:
-        raise Exception('Keyword error, scenario: Please input one of "PIcntl","BHIST", or "BRCP85".')
+
     ens_num = [str(i).zfill(3) for i in range(1,11)]
     ens_num.append('all')
     if scenario != 'PIcntl' and ensemble not in ens_num:
@@ -494,8 +497,6 @@ def get_CESMLR_base_directory(scenario):
     --- Output ---
         bdir : str, defining the base directory name
     """
-    if scenario not in ['PIcntl','BHIST','BRCP85']:
-        raise Exception('Please input one of "PIcntl","BHIST", or "BRCP85" for your desired scenario.')
         
     bdir = '/glade/campaign/collections/rda/data/d651030/'
     bdir = os.path.join(bdir,scenario)
@@ -513,8 +514,6 @@ def get_CESMLR_ensemble_directory_names(scenario):
         nlist : list of str, indicating all simulation names for the selected
                              scenario
     """
-    if scenario not in ['PIcntl','BHIST','BRCP85']:
-        raise Exception('Please input one of "PIcntl","BHIST", or "BRCP85" for your desired scenario.')
         
     if scenario == 'PIcntl':
         nlist = ['B.E.13.B1850C5.ne30_g16.sehires38.003.sunway']
@@ -557,8 +556,7 @@ def get_CESMLR_ensemble_directory(scenario,ensemble='all',component='ocn',tempor
     --- Output ---
         dir_list : list of str, containing paths to desired ensemble datasets
     """
-    if scenario not in ['PIcntl','BHIST','BRCP85']:
-        raise Exception('Keyword error, scenario: Please input one of "PIcntl","BHIST", or "BRCP85".')
+    
     ens_num = [str(i).zfill(3) for i in range(1,11)]
     ens_num.append('all')
     if ensemble not in ens_num:
@@ -713,7 +711,7 @@ def get_CESMLR_variable(variable,start,end,scenario,ensemble,component,temporal,
 
         if scenario == 'BHIST':
             path_list = bhist_fpaths
-        elif (scenario == 'BRCP85' or scenario == 'BRCP60') and (int(start) < 2006):
+        elif (scenario in BRCPs) and (int(start) < 2006):
             path_list = [np.concatenate((x,y)) for x,y in zip(bhist_fpaths,brcp_fpaths)]
         else:
             path_list = brcp_fpaths
